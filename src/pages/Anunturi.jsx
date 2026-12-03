@@ -77,6 +77,7 @@ export default function Anunturi() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/anunturi" />
         <title>Anunțuri imobiliare - Oltenița Imobiliare</title>
         <meta
           name="description"

@@ -5,6 +5,9 @@
 # Redirect HTTP către HTTPS
 http://*  https://oltenitaimobiliare.ro/:splat  301
 
+# Adresa veche a paginii Despre noi
+/despre /despre-noi 301
+
 # Consolidare pagini duplicate de categorie
 /categorie/apartamente       /apartamente         301
 /categorie/case              /case                301

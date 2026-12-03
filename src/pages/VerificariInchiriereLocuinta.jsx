@@ -5,6 +5,7 @@ export default function VerificariInchiriereLocuinta() {
   return (
     <>
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/ghid-imobiliar/ce-trebuie-sa-verifici-inainte-sa-inchiriezi-o-locuinta" />
         <title>Ce trebuie să verifici înainte să închiriezi o locuință | Ghid Oltenița</title>
         <meta
           name="description"

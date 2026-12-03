@@ -5,6 +5,7 @@ export default function CumScriiUnAnuntBun() {
   return (
     <>
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/ghid-imobiliar/cum-scrii-un-anunt-bun" />
         <title>Cum scrii un anunț imobiliar bun | Ghid imobiliar Oltenița</title>
         <meta
           name="description"

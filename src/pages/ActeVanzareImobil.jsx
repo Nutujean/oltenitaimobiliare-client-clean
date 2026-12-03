@@ -5,6 +5,7 @@ export default function ActeVanzareImobil() {
   return (
     <>
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/ghid-imobiliar/acte-necesare-pentru-vanzarea-unui-imobil" />
         <title>Acte necesare pentru vânzarea unui imobil | Ghid Oltenița</title>
         <meta
           name="description"

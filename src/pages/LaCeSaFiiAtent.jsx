@@ -5,6 +5,7 @@ export default function LaCeSaFiiAtent() {
   return (
     <>
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/ghid-imobiliar/la-ce-sa-fii-atent-cand-cumperi-un-apartament" />
         <title>La ce să fii atent când cumperi un apartament | Ghid Oltenița</title>
         <meta
           name="description"

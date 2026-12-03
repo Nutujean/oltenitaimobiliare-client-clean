@@ -5,6 +5,7 @@ export default function CumAlegiUnChirias() {
   return (
     <>
       <Helmet>
+        <link rel="canonical" href="https://oltenitaimobiliare.ro/ghid-imobiliar/cum-alegi-un-chirias-potrivit" />
         <title>Cum alegi un chiriaș potrivit | Ghid închirieri Oltenița</title>
         <meta
           name="description"

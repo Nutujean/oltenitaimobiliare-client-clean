@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createServer } from "vite";
 import { calarasiLocalitati } from "../src/data/calarasiLocalitati.js";
 import { platform, platformCategories, platformLocalities, platformFaqs, organizationSchema, websiteSchema, aboutPage, contactPage, platformPageSchema } from "../src/data/platform.js";
 
@@ -174,7 +175,8 @@ function localityLinks(categorySlug = null) {
 function localityKind(locality) {
   if (locality.type === "municipiu") return "municipiul";
   if (locality.type === "oraș") return "orașul";
-  return "comuna";
+  if (locality.type === "comună") return "comuna";
+  return "satul";
 }
 
 let generated = 0;
@@ -290,7 +292,29 @@ await writeRoute(
 );
 generated += 1;
 
-for (const locality of seoLocalitati) {
+const renderer = await createServer({
+  server: { middlewareMode: true, hmr: false, watch: null },
+  ssr: { noExternal: ["react-helmet-async"] },
+});
+try {
+  const { renderPublicPage } = await renderer.ssrLoadModule("/scripts/render-public-page.jsx");
+  for (const route of ["/anunturi", ...guideArticles.map(([, route]) => route)]) {
+    const { title, description, content } = renderPublicPage(route);
+    const canonical = baseUrl + route;
+    await writeRoute(route, buildDocument({
+      title,
+      description,
+      canonical,
+      structuredData: platformPageSchema(route === "/anunturi" ? "CollectionPage" : "WebPage", route, title, description),
+      content,
+    }));
+    generated += 1;
+  }
+} finally {
+  await renderer.close();
+}
+
+for (const locality of calarasiLocalitati) {
   const localityCanonical = `${baseUrl}/observator-imobiliar/${locality.slug}`;
   const localityTitle = `Imobiliare ${locality.name}, Călărași – case, apartamente și terenuri`;
   const localityDescription = `Anunțuri și informații despre piața imobiliară din ${locality.name}, județul Călărași. Vezi case, apartamente, terenuri, garsoniere, spații comerciale și garaje.`;
@@ -374,4 +398,4 @@ for (const locality of seoLocalitati) {
   }
 }
 
-console.log(`Au fost pre-randate ${generated} pagini SEO prioritare pentru ${seoLocalitati.length} UAT-uri.`);
+console.log(`Au fost pre-randate ${generated} pagini SEO, inclusiv pentru ${calarasiLocalitati.length} localități.`);
