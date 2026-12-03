@@ -14,7 +14,7 @@ test("imagini locale reutilizate pentru toate categoriile și etichetate ca ilus
 });
 
 test("pagina de referințe este noindex în HTML, însă homepage și sitemap păstrează indexarea", async () => {
-  const external = await readFile("dist/oferte-externe/index.html", "utf8");
+  const external = await readFile("dist/oferte-externe.html", "utf8");
   const home = await readFile("dist/index.html", "utf8");
   const sitemap = await readFile("dist/sitemap-pages.xml", "utf8");
   assert.match(external, /name="robots" content="noindex, follow"/);

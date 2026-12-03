@@ -121,9 +121,10 @@ function buildDocument({ title, description, canonical, structuredData, content,
 }
 
 async function writeRoute(route, html) {
-  const directory = path.join(distDir, ...route.split("/").filter(Boolean));
-  await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, "index.html"), html, "utf8");
+  // On Netlify, directory indexes redirect the canonical path to a trailing slash.
+  const output = path.join(distDir, route === "/" ? "index.html" : `${route.slice(1)}.html`);
+  await mkdir(path.dirname(output), { recursive: true });
+  await writeFile(output, html, "utf8");
 }
 
 // Ofertele externe sunt utile pentru navigare, dar nu trebuie prezentate drept
