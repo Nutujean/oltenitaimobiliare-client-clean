@@ -10,8 +10,8 @@ function copyRedirectsPlugin() {
     closeBundle() {
       try {
         copyFileSync(
-          resolve(__dirname, "public/_redirects"),
-          resolve(__dirname, "dist/_redirects")
+          resolve(import.meta.dirname, "public/_redirects"),
+          resolve(import.meta.dirname, "dist/_redirects")
         );
         console.log("✅ Fișierul _redirects a fost copiat în dist/");
       } catch (err) {
@@ -28,7 +28,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": resolve(__dirname, "src"),
+      "@": resolve(import.meta.dirname, "src"),
     },
   },
 });

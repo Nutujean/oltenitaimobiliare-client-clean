@@ -24,5 +24,19 @@ http://*  https://oltenitaimobiliare.ro/:splat  301
 /anunt/:id  https://api.oltenitaimobiliare.ro/seo/anunt/:id  200!
 /sitemap-anunturi.xml  https://api.oltenitaimobiliare.ro/sitemap-listings.xml  200!
 
-# SPA fallback
-/*  /index.html  200
+# Rute ale aplicației care necesită JavaScript și nu se indexează.
+/termeni /app-shell.html 200
+/confidentialitate /app-shell.html 200
+/cookies /app-shell.html 200
+/banner-test /app-shell.html 200
+/cum-adaugi /app-shell.html 200
+/promovare /app-shell.html 200
+/login /app-shell.html 200
+/inregistrare /app-shell.html 200
+/profil /app-shell.html 200
+/anunturile-mele /app-shell.html 200
+/favorite /app-shell.html 200
+/promovare-succes /app-shell.html 200
+/promovare-anulata /app-shell.html 200
+/adauga-anunt /app-shell.html 200
+/editeaza-anunt/:id /app-shell.html 200

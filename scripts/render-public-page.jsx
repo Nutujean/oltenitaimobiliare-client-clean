@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server.js";
+import { StaticRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import CumScriiUnAnuntBun from "../src/pages/CumScriiUnAnuntBun.jsx";
 import CumFaciPozeBune from "../src/pages/CumFaciPozeBune.jsx";

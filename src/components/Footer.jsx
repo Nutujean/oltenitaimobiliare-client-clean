@@ -176,22 +176,36 @@ const Footer = () => {
             <h4 className="text-white text-lg font-semibold mb-4">Trimite-ne un mesaj</h4>
 
             <form id="contact-form" onSubmit={handleSubmit} className="space-y-3 scroll-mt-28">
+              <label htmlFor="footer-contact-name" className="block text-sm text-gray-100">
+                Numele tău
+              </label>
               <input
                 type="text"
                 name="name"
+                id="footer-contact-name"
+                autoComplete="name"
                 placeholder="Numele tău"
                 required
                 className="w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm text-gray-100 placeholder:text-gray-400 outline-none focus:border-white/25"
               />
+              <label htmlFor="footer-contact-email" className="block text-sm text-gray-100">
+                Emailul tău
+              </label>
               <input
                 type="email"
                 name="email"
+                id="footer-contact-email"
+                autoComplete="email"
                 placeholder="Emailul tău"
                 required
                 className="w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm text-gray-100 placeholder:text-gray-400 outline-none focus:border-white/25"
               />
+              <label htmlFor="footer-contact-message" className="block text-sm text-gray-100">
+                Mesajul tău
+              </label>
               <textarea
                 name="message"
+                id="footer-contact-message"
                 placeholder="Mesajul tău"
                 rows="4"
                 required

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
 import { calarasiLocalitati } from "../src/data/calarasiLocalitati.js";
-import { platform, platformCategories, platformLocalities, platformFaqs, organizationSchema, websiteSchema, aboutPage, contactPage, platformPageSchema } from "../src/data/platform.js";
+import { platform, platformCategories, platformLocalities, platformFaqs, organizationSchema, websiteSchema, aboutPage, contactPage, jobsPage, platformPageSchema } from "../src/data/platform.js";
 
 const baseUrl = "https://oltenitaimobiliare.ro";
 const distDir = path.resolve("dist");
@@ -13,6 +13,13 @@ const listingShell = template
   .replace('<html lang="ro">', '<html lang="ro" data-seo-shell="true">')
   .replace(/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*>/i, '<meta data-rh="true" name="robots" content="noindex, follow" />');
 await writeFile(path.join(distDir, "seo-shell.html"), listingShell, "utf8");
+const appShell = listingShell
+  .replace(' data-seo-shell="true"', "")
+  .replace(/<title>[\s\S]*?<\/title>/i, "<title>Oltenița Imobiliare</title>")
+  .replace(/<(?:meta|link)\b[^>]*data-rh=["']true["'][^>]*>/gi, (tag) =>
+    tag.includes('name="robots"') ? tag : ""
+  );
+await writeFile(path.join(distDir, "app-shell.html"), appShell, "utf8");
 const seoLocalitati = calarasiLocalitati.filter((locality) => locality.isUat);
 
 const categories = {
@@ -126,6 +133,13 @@ async function writeRoute(route, html) {
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, html, "utf8");
 }
+
+await writeRoute(jobsPage.route, buildDocument({
+  ...jobsPage,
+  canonical: baseUrl + jobsPage.route,
+  structuredData: platformPageSchema("CollectionPage", jobsPage.route, jobsPage.title, jobsPage.description),
+  content: `<main><h1>${escapeHtml(jobsPage.heading)}</h1><p>${escapeHtml(jobsPage.description)}</p><p><a href="/">Oltenița Imobiliare</a></p></main>`,
+}));
 
 // Ofertele externe sunt utile pentru navigare, dar nu trebuie prezentate drept
 // conținut original în indexul Google. Înscriem noindex în HTML-ul inițial,

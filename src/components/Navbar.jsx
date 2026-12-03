@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import logo from "../assets/OltenitaImobiliare.png";
+import logo from "../assets/OltenitaImobiliare.webp";
 
 export default function Navbar() {
   const [user, setUser] = useState(null);

@@ -98,3 +98,10 @@ export const contactPage = {
   heading: "Contact Oltenița Imobiliare",
   description: "Contactează echipa OltenitaImobiliare.ro pentru întrebări despre platformă sau publicarea anunțurilor imobiliare din județul Călărași.",
 };
+
+export const jobsPage = {
+  route: "/angajari",
+  title: "Locuri de muncă în Oltenița și județul Călărași | Oltenița Imobiliare",
+  heading: "Locuri de muncă în Oltenița și județul Călărași",
+  description: "Caută locuri de muncă în Oltenița și în județul Călărași sau publică un anunț de angajare.",
+};

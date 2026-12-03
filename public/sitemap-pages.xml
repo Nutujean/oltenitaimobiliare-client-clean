@@ -11,6 +11,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://oltenitaimobiliare.ro/angajari</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://oltenitaimobiliare.ro/despre-noi</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

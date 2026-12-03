@@ -8,6 +8,7 @@ const seoLocalitati = calarasiLocalitati.filter((locality) => locality.isUat);
 const staticPaths = [
   "/",
   "/anunturi",
+  "/angajari",
   "/despre-noi",
   "/contact",
   "/ghid-imobiliar",

@@ -1,11 +1,17 @@
 /*
   Cache-Control: public, max-age=0, must-revalidate
-  X-Robots-Tag: all
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
 
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate
   Pragma: no-cache
   Expires: 0
+
+/app-shell.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
 
 /seo-shell.html
   Cache-Control: no-store

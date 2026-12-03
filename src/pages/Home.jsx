@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PromoBanner from "../components/PromoBanner";
 import API_URL from "../api";
-import logo from "../assets/OltenitaImobiliare.png";
-import angajariImg from "../assets/angajari.png";
+import logo from "../assets/OltenitaImobiliare.webp";
+import angajariImg from "../assets/angajari.webp";
 import { LOCATII } from "../constants/localitati";
 import { cloudinaryCardImage, cloudinaryListImage } from "../utils/cloudinary";
 
-const fundal = "/fundal.jpg";
+const fundal = "/fundal.webp";
 
 export default function Home() {
   const [listings, setListings] = useState([]);
@@ -226,6 +226,7 @@ export default function Home() {
         <section className="-mt-8 max-w-5xl mx-auto bg-white shadow-lg rounded-xl p-6 z-20 relative flex flex-col md:flex-row gap-4">
           <select
             className="border rounded-lg px-4 py-2 flex-1"
+            aria-label="Localitate"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           >
@@ -245,6 +246,7 @@ export default function Home() {
 
           <select
             className="border rounded-lg px-4 py-2 flex-1"
+            aria-label="Tipul tranzacției"
             value={intent}
             onChange={(e) => setIntent(e.target.value)}
           >
@@ -259,6 +261,7 @@ export default function Home() {
 
           <select
             className="border rounded-lg px-4 py-2 flex-1"
+            aria-label="Sortează anunțurile"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
           >
@@ -307,32 +310,32 @@ export default function Home() {
             {[
               {
                 name: "Apartamente",
-                path: "/categorie/apartamente",
+                path: "/apartamente",
                 img: "/apartamente.jpg",
               },
               {
                 name: "Case",
-                path: "/categorie/case",
+                path: "/case",
                 img: "/case.jpg",
               },
               {
                 name: "Terenuri",
-                path: "/categorie/terenuri",
+                path: "/terenuri",
                 img: "/terenuri.jpg",
               },
               {
                 name: "Garsoniere",
-                path: "/categorie/garsoniere",
+                path: "/garsoniere",
                 img: "/garsoniere.jpg",
               },
               {
                 name: "Garaje",
-                path: "/categorie/garaje",
+                path: "/garaje",
                 img: "/garaje.jpg",
               },
               {
                 name: "Spațiu comercial",
-                path: "/categorie/spatiu-comercial",
+                path: "/spatii-comerciale",
                 img: "/spatiu-comercial.jpg",
               },
             ].map((cat) => (

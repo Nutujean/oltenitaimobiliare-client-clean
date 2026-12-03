@@ -2,9 +2,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import API_URL from "../api";
+import PageMetadata from "../components/PageMetadata.jsx";
+import { jobsPage, platformPageSchema } from "../data/platform.js";
 
 // ✅ imagine din /public + funcționează și dacă site-ul are BASE_URL (subfolder)
-const FALLBACK_IMG = `${import.meta.env.BASE_URL}angajari.png?v=4`;
+const FALLBACK_IMG = `${import.meta.env.BASE_URL}angajari.webp`;
 
 function normalizePhone(v) {
   const digits = String(v || "").replace(/\D/g, "");
@@ -429,6 +431,10 @@ export default function Angajari() {
 
   return (
     <div className="min-h-screen bg-[#f4f6fb] px-4 py-10">
+      <PageMetadata
+        {...jobsPage}
+        structuredData={platformPageSchema("CollectionPage", jobsPage.route, jobsPage.title, jobsPage.description)}
+      />
       <div className="mx-auto w-full max-w-6xl">
         <div className="bg-white rounded-2xl shadow-md border p-8">
           <div className="flex items-start justify-between gap-4 flex-col sm:flex-row">
@@ -569,7 +575,7 @@ export default function Angajari() {
                         src={FALLBACK_IMG}
                         alt={j?.title || "Anunț angajare"}
                         className="w-full h-40 object-cover block"
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         onError={(e) => {
