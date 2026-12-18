@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { clearSession, getSessionToken } from "../utils/session.js";
 
 export default function Profil() {
   const [phone, setPhone] = useState("");
@@ -8,14 +9,14 @@ export default function Profil() {
 
   // 🔐 Deconectare
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userPhone");
+    clearSession();
+    sessionStorage.removeItem("redirectAfterLogin");
     navigate("/login");
   };
 
   // ✅ La încărcare — verificăm dacă există token
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = getSessionToken();
     const storedPhone = localStorage.getItem("userPhone");
 
     if (!token) {
@@ -68,3 +69,4 @@ export default function Profil() {
     </div>
   );
 }
+

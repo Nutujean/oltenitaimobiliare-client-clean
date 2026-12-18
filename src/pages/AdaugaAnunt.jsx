@@ -1,7 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import API_URL from "../api";
 import { LOCATII } from "../constants/localitati";
+import useAuth from "../hooks/useAuth.js";
+import {
+  apiErrorMessage,
+  clearInvalidSession,
+  getSessionToken,
+  handleSessionResponse,
+  SESSION_EXPIRED_MESSAGE,
+} from "../utils/session.js";
+import LoginSMS from "./LoginSMS";
 
 export default function AdaugaAnunt() {
   const [title, setTitle] = useState("");
@@ -16,7 +25,12 @@ export default function AdaugaAnunt() {
   const [images, setImages] = useState([]);
   const [previewUrls, setPreviewUrls] = useState([]);
 
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const { isLoggedIn } = useAuth();
+  // Once opened, keep this component and all input/image state alive during login.
+  const [hasOpenedForm, setHasOpenedForm] = useState(() => Boolean(getSessionToken()));
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const reauthRef = useRef(null);
   const [error, setError] = useState("");
   const [mustPromote, setMustPromote] = useState(false);
 
@@ -24,15 +38,26 @@ export default function AdaugaAnunt() {
   const [plan, setPlan] = useState("free"); // "free" | "paid"
 
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
-
   useEffect(() => {
-    if (!token || token === "undefined" || token === "null" || token.trim() === "") {
-      setIsLoggedIn(false);
-    } else {
-      setIsLoggedIn(true);
+    if (isLoggedIn) setHasOpenedForm(true);
+  }, [isLoggedIn]);
+  useEffect(() => {
+    if (!isLoggedIn && hasOpenedForm) {
+      reauthRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
     }
-  }, [token]);
+  }, [isLoggedIn, hasOpenedForm]);
+
+  const requireReauthentication = () => {
+    setMustPromote(false);
+    setError(getSessionToken()
+      ? "Sesiunea cererii nu mai este valabilă. Verifică datele și încearcă din nou."
+      : SESSION_EXPIRED_MESSAGE);
+  };
+
+  const goToAuth = (path) => {
+    sessionStorage.setItem("redirectAfterLogin", "adauga-anunt");
+    navigate(path);
+  };
 
   
   const categorii = [
@@ -54,8 +79,6 @@ export default function AdaugaAnunt() {
     const sliced = files.slice(0, maxImages);
     setImages(sliced);
 
-    // cleanup previews vechi
-    previewUrls.forEach((url) => URL.revokeObjectURL(url));
     setPreviewUrls(sliced.map((file) => URL.createObjectURL(file)));
 
     if (files.length > maxImages) {
@@ -66,20 +89,22 @@ export default function AdaugaAnunt() {
   };
 
   useEffect(() => {
-    // cleanup la unmount
+    // Release the old set when the user selects different photos or leaves the page.
     return () => {
       previewUrls.forEach((url) => URL.revokeObjectURL(url));
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [previewUrls]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     setError("");
     setMustPromote(false);
 
+    const token = getSessionToken();
     if (!token) {
-      navigate("/login");
+      clearInvalidSession();
+      requireReauthentication();
       return;
     }
 
@@ -108,6 +133,8 @@ export default function AdaugaAnunt() {
       return;
     }
 
+    submittingRef.current = true;
+    setSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("title", title);
@@ -134,12 +161,26 @@ export default function AdaugaAnunt() {
         body: formData,
       });
 
-      const data = await res.json();
+      if (handleSessionResponse(res, token)) {
+        requireReauthentication();
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (res.ok && !data) {
+        throw new Error("Serverul nu a confirmat publicarea. Verifică «Anunțurile mele» înainte de a încerca din nou.");
+      }
 
       if (!res.ok) {
   // ✅ dacă backend cere plată -> salvăm anunțul ca DRAFT
-  if (data.mustPay || res.status === 402) {
+  if (data?.mustPay || res.status === 402) {
     try {
+      // The session may have expired between the listing request and the draft request.
+      const draftToken = getSessionToken();
+      if (!draftToken || draftToken !== token) {
+        clearInvalidSession();
+        requireReauthentication();
+        return;
+      }
       const draftForm = new FormData();
       draftForm.append("title", title);
       draftForm.append("description", description);
@@ -155,12 +196,16 @@ export default function AdaugaAnunt() {
       const draftRes = await fetch(`${API_URL}/listings/draft`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${draftToken}`,
         },
         body: draftForm,
       });
 
-      const draftData = await draftRes.json();
+      if (handleSessionResponse(draftRes, draftToken)) {
+        requireReauthentication();
+        return;
+      }
+      const draftData = await draftRes.json().catch(() => null);
 
       if (draftRes.ok && draftData?.draftId) {
         sessionStorage.setItem(
@@ -171,7 +216,7 @@ export default function AdaugaAnunt() {
         return;
       }
 
-      setError(draftData?.error || "Nu am putut salva anunțul ca DRAFT.");
+      setError(apiErrorMessage(draftData, "Nu am putut salva anunțul ca DRAFT."));
       setMustPromote(true);
       return;
     } catch (e) {
@@ -182,7 +227,7 @@ export default function AdaugaAnunt() {
     }
   }
 
-  throw new Error(data.error || "Eroare la adăugarea anunțului");
+  throw new Error(apiErrorMessage(data, "Eroare la adăugarea anunțului"));
 }
 
 // ✅ dacă totul e OK (FREE publicat)
@@ -192,10 +237,13 @@ navigate("/anunturile-mele");
     } catch (err) {
       console.error("Eroare:", err);
       setError(err.message || "A apărut o eroare la publicarea anunțului.");
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
-  if (!isLoggedIn) {
+  if (!isLoggedIn && !hasOpenedForm) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 px-4 text-center">
         <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-200 max-w-md">
@@ -205,13 +253,13 @@ navigate("/anunturile-mele");
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <button
-              onClick={() => navigate("/login")}
+              onClick={() => goToAuth("/login")}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold w-full sm:w-auto"
             >
               🔐 Autentifică-te
             </button>
             <button
-              onClick={() => navigate("/inregistrare")}
+              onClick={() => goToAuth("/inregistrare")}
               className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-semibold w-full sm:w-auto"
             >
               🆕 Creează cont
@@ -257,7 +305,20 @@ navigate("/anunturile-mele");
         </button>
       </div>
 
-      {error && (
+      {!isLoggedIn && (
+        <section ref={reauthRef} className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 scroll-mt-28" aria-label="Reautentificare">
+          <p className="font-semibold text-amber-900">{SESSION_EXPIRED_MESSAGE}</p>
+          <p className="my-2 text-sm text-amber-900">
+            Datele și fotografiile rămân în formular. După autentificare, apasă din nou butonul de publicare.
+          </p>
+          <LoginSMS mode="login" embedded onAuthenticated={() => {
+            setError("");
+            setMustPromote(false);
+          }} />
+        </section>
+      )}
+
+      {error && (isLoggedIn || error !== SESSION_EXPIRED_MESSAGE) && (
         <div
           className={`mb-4 p-4 rounded-lg text-sm ${
             mustPromote
@@ -397,15 +458,17 @@ navigate("/anunturile-mele");
 
         <button
           type="submit"
-          className={`text-white font-semibold px-4 py-2 rounded-lg w-full ${
+          disabled={!isLoggedIn || submitting}
+          className={`text-white font-semibold px-4 py-2 rounded-lg w-full disabled:opacity-50 disabled:cursor-not-allowed ${
             plan === "paid"
               ? "bg-yellow-500 hover:bg-yellow-600"
               : "bg-blue-600 hover:bg-blue-700"
           }`}
         >
-          {plan === "paid" ? "Publică Promovat" : "Publică anunțul"}
+          {submitting ? "Se trimite..." : plan === "paid" ? "Publică Promovat" : "Publică anunțul"}
         </button>
       </form>
     </div>
   );
 }
+

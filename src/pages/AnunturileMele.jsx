@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API_URL from "../api";
+import { apiErrorMessage, getSessionToken, handleSessionResponse } from "../utils/session.js";
+import useAuth from "../hooks/useAuth.js";
 
 function normText(v) {
   return String(v || "")
@@ -69,12 +71,15 @@ export default function AnunturileMele() {
   const [message, setMessage] = useState("");
   const [statusLoadingId, setStatusLoadingId] = useState("");
   const navigate = useNavigate();
+  const { token: sessionToken } = useAuth();
 
   const getId = (listing) => String(listing?._id || listing?.id || "");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = sessionToken;
     const userPhoneRaw = localStorage.getItem("userPhone");
+    let cancelled = false;
+    setListings([]);
 
     if (
       !token ||
@@ -98,10 +103,12 @@ export default function AnunturileMele() {
           },
         });
 
-        const data = await res.json();
+        if (handleSessionResponse(res, token)) return;
+        const data = await res.json().catch(() => null);
+        if (cancelled || getSessionToken() !== token) return;
 
         if (!res.ok) {
-          throw new Error(data.error || "Eroare la încărcarea anunțurilor.");
+          throw new Error(apiErrorMessage(data, "Eroare la încărcarea anunțurilor."));
         }
 
         const arr = Array.isArray(data) ? data : [];
@@ -111,16 +118,18 @@ export default function AnunturileMele() {
           arr.length === 0 ? "Momentan nu ai niciun anunț." : ""
         );
       } catch (err) {
+        if (cancelled || getSessionToken() !== token) return;
         setMessage(
           err.message || "A apărut o eroare la încărcarea anunțurilor."
         );
       } finally {
-        setLoading(false);
+        if (!cancelled && getSessionToken() === token) setLoading(false);
       }
     };
 
     fetchMyListings();
-  }, [navigate]);
+    return () => { cancelled = true; };
+  }, [navigate, sessionToken]);
 
   const isJobListing = (listing) => {
     const cat = normText(listing?.category);
@@ -179,7 +188,11 @@ export default function AnunturileMele() {
     if (!id) return;
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getSessionToken();
+      if (!token) {
+        navigate("/login");
+        return;
+      }
 
       const res = await fetch(
         API_URL + "/listings/" + id + "/reactivate",
@@ -191,10 +204,12 @@ export default function AnunturileMele() {
         }
       );
 
-      const data = await res.json();
+      if (handleSessionResponse(res, token)) return;
+      const data = await res.json().catch(() => null);
+      if (getSessionToken() !== token) return;
 
       if (!res.ok) {
-        throw new Error(data.error || "Eroare la reactivare.");
+        throw new Error(apiErrorMessage(data, "Eroare la reactivare."));
       }
 
       setListings((prev) =>
@@ -233,7 +248,7 @@ export default function AnunturileMele() {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getSessionToken();
 
       if (!token || token === "undefined" || token === "null") {
         setMessage("Trebuie să fii autentificat.");
@@ -258,11 +273,13 @@ export default function AnunturileMele() {
         }
       );
 
-      const data = await res.json();
+      if (handleSessionResponse(res, token)) return;
+      const data = await res.json().catch(() => null);
+      if (getSessionToken() !== token) return;
 
       if (!res.ok) {
         throw new Error(
-          data.error || "Eroare la schimbarea stării anunțului."
+          apiErrorMessage(data, "Eroare la schimbarea stării anunțului.")
         );
       }
 
@@ -296,7 +313,11 @@ export default function AnunturileMele() {
     }
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getSessionToken();
+      if (!token) {
+        navigate("/login");
+        return;
+      }
 
       const res = await fetch(API_URL + "/listings/" + id, {
         method: "DELETE",
@@ -305,10 +326,12 @@ export default function AnunturileMele() {
         },
       });
 
-      const data = await res.json();
+      if (handleSessionResponse(res, token)) return;
+      const data = await res.json().catch(() => null);
+      if (getSessionToken() !== token) return;
 
       if (!res.ok) {
-        throw new Error(data.error || "Eroare la ștergerea anunțului.");
+        throw new Error(apiErrorMessage(data, "Eroare la ștergerea anunțului."));
       }
 
       setListings((prev) =>

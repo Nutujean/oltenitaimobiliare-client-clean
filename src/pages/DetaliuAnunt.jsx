@@ -6,6 +6,8 @@ import { Helmet } from "react-helmet-async";
 import API_URL from "../api";
 import PageMetadata from "../components/PageMetadata";
 import { listingSeoData } from "../utils/listingSeo.js";
+import useAuth from "../hooks/useAuth.js";
+import { getSessionToken, SESSION_EXPIRED_MESSAGE } from "../utils/session.js";
 
 function normalizePhone(value) {
   if (!value) return "";
@@ -84,6 +86,7 @@ const PROMO_OPTIONS = [
 export default function DetaliuAnunt() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token: sessionToken } = useAuth();
 
   const [listing, setListing] = useState(null);
   const [currentImage, setCurrentImage] = useState(0);
@@ -258,8 +261,7 @@ export default function DetaliuAnunt() {
     }
 
     try {
-      const token =
-        localStorage.getItem("token");
+      const token = sessionToken;
 
       const rawPhone =
         localStorage.getItem(
@@ -324,7 +326,7 @@ export default function DetaliuAnunt() {
     } catch {
       setCanPromote(false);
     }
-  }, [listing]);
+  }, [listing, sessionToken]);
 
   // =====================================================
   // LOADING / ERROR
@@ -588,6 +590,10 @@ export default function DetaliuAnunt() {
   // =====================================================
 
   const startPromotion = async () => {
+    if (!getSessionToken() || !canPromote) {
+      setPromoError(SESSION_EXPIRED_MESSAGE);
+      return;
+    }
     if (isExpired) {
       setPromoError(
         "Anunțul este expirat și nu poate fi promovat."
@@ -1253,3 +1259,4 @@ export default function DetaliuAnunt() {
     </div>
   );
 }
+
