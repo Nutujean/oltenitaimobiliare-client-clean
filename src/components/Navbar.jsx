@@ -1,43 +1,23 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import logo from "../assets/OltenitaImobiliare.webp";
+import useAuth from "../hooks/useAuth.js";
+import { clearSession, getSessionToken } from "../utils/session.js";
 
 export default function Navbar() {
-  const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
-  const [isLogged, setIsLogged] = useState(false);
+  const { isLoggedIn: isLogged } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const u = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
-
-    if (u) {
-      try {
-        setUser(JSON.parse(u));
-      } catch {
-        setUser(null);
-      }
-    } else {
-      setUser(null);
-    }
-
-    setIsLogged(!!token && token !== "undefined" && token !== "null");
-  }, [location.pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("userPhone");
-    setUser(null);
-    setIsLogged(false);
+    clearSession();
+    sessionStorage.removeItem("redirectAfterLogin");
     navigate("/");
   };
 
   const handlePosteazaClick = () => {
-    const token = localStorage.getItem("token");
+    const token = getSessionToken();
 
     if (token) {
       navigate("/adauga-anunt");
@@ -104,7 +84,7 @@ export default function Navbar() {
               ➕ Postează anunț
             </button>
 
-            {user || isLogged ? (
+            {isLogged ? (
               <>
                 <Link to="/anunturile-mele" className="hover:text-gray-200">
                   📋 Anunțurile mele
@@ -162,7 +142,7 @@ export default function Navbar() {
               ➕ Postează anunț
             </button>
 
-            {user || isLogged ? (
+            {isLogged ? (
               <>
                 <Link
                   to="/anunturile-mele"
@@ -227,7 +207,10 @@ export default function Navbar() {
                 🆕 Creează cont
               </button>
               <button
-                onClick={() => setShowDialog(false)}
+                onClick={() => {
+                  setShowDialog(false);
+                  sessionStorage.removeItem("redirectAfterLogin");
+                }}
                 className="text-gray-500 text-sm hover:text-gray-700 mt-2"
               >
                 Anulează
@@ -239,3 +222,4 @@ export default function Navbar() {
     </>
   );
 }
+

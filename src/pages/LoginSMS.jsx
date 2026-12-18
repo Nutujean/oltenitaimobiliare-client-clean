@@ -1,8 +1,9 @@
 // src/pages/LoginSMS.jsx
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { saveSession } from "../utils/session.js";
 
-export default function LoginSMS({ mode }) {
+export default function LoginSMS({ mode, embedded = false, onAuthenticated }) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState(1);
@@ -126,22 +127,22 @@ export default function LoginSMS({ mode }) {
 
       const data = await res.json();
 
-      if (data.success) {
-        // 🔐 salvăm token
-        localStorage.setItem("token", data.token);
-
-        // 🟢 IMPORTANT: salvăm întotdeauna telefonul cu care s-a logat userul
-        localStorage.setItem("userPhone", normalized);
-
-        // opțional, salvăm și user-ul venit din backend
-        if (data.user) {
-          localStorage.setItem("user", JSON.stringify(data.user));
+      if (res.ok && data.success) {
+        if (!saveSession({ token: data.token, phone: normalized, user: data.user })) {
+          setMessage("❌ Sesiunea primită nu este validă. Încearcă autentificarea din nou.");
+          return;
         }
 
+        if (embedded) {
+          onAuthenticated?.();
+          return;
+        }
         setMessage("✅ Verificare reușită! Redirecționare...");
 
+        const returnToListing = sessionStorage.getItem("redirectAfterLogin") === "adauga-anunt";
+        sessionStorage.removeItem("redirectAfterLogin");
         setTimeout(() => {
-          navigate("/anunturile-mele");
+          navigate(returnToListing ? "/adauga-anunt" : "/anunturile-mele");
         }, 1500);
       } else {
         setMessage("❌ " + (data.error || "Cod incorect sau expirat"));
@@ -160,8 +161,8 @@ export default function LoginSMS({ mode }) {
   );
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 px-4">
-      <div className="bg-white shadow-md rounded-2xl p-6 w-full max-w-md border border-gray-200">
+    <div className={embedded ? "flex flex-col items-center px-2" : "flex flex-col items-center justify-center min-h-screen bg-gray-50 px-4"}>
+      <div className={embedded ? "bg-white rounded-lg p-4 w-full max-w-md border border-gray-200" : "bg-white shadow-md rounded-2xl p-6 w-full max-w-md border border-gray-200"}>
         <h2 className="text-2xl font-bold text-center mb-4 text-gray-800">
           {isRegister ? "🆕 Înregistrare prin SMS" : "🔐 Autentificare prin SMS"}
         </h2>
@@ -220,7 +221,7 @@ export default function LoginSMS({ mode }) {
         )}
 
         {/* 🔹 Banner jos: schimbare între login / înregistrare */}
-        <div className="mt-6 text-center text-sm text-gray-600 border-t pt-4">
+        {!embedded && <div className="mt-6 text-center text-sm text-gray-600 border-t pt-4">
           {isRegister ? (
             <p>
               Ai deja cont?{" "}
@@ -252,8 +253,9 @@ export default function LoginSMS({ mode }) {
               </button>
             </p>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   );
 }
+

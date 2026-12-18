@@ -110,7 +110,7 @@ function App() {
           <Route path="/login" element={<LoginSMS mode="login" />} />
           <Route path="/inregistrare" element={<LoginSMS mode="register" />} />
           <Route path="/profil" element={<ProtectedRoute><Profil /></ProtectedRoute>} />
-          <Route path="/anunturile-mele" element={<AnunturileMele />} />
+          <Route path="/anunturile-mele" element={<ProtectedRoute><AnunturileMele /></ProtectedRoute>} />
           <Route path="/favorite" element={<Favorite />} />
           <Route path="/promovare-succes" element={<PromovareSucces />} />
           <Route path="/promovare-anulata" element={<PromovareAnulata />} />
@@ -137,3 +137,4 @@ function App() {
 }
 
 export default App;
+
